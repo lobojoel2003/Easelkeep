@@ -1,0 +1,17 @@
+name: Consignment law correction
+description: A state’s statute is missing, out of date or summarised wrongly
+labels: [law-data]
+body:
+  - type: input
+    id: state
+    attributes:
+      label: State
+    validations:
+      required: true
+  - type: textarea
+    id: correction
+    attributes:
+      label: What should change?
+      description: Please link the official statute text.
+    validations:
+      required: true

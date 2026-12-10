@@ -1,0 +1,30 @@
+name: Something isn’t working
+description: Tell us what went wrong
+labels: [bug]
+body:
+  - type: textarea
+    id: what
+    attributes:
+      label: What happened?
+      description: What did you do, what did you expect, and what happened instead?
+    validations:
+      required: true
+  - type: input
+    id: version
+    attributes:
+      label: Version and build
+      description: Settings → About shows both, e.g. “1.0.0 (build 12)”.
+    validations:
+      required: true
+  - type: dropdown
+    id: os
+    attributes:
+      label: Computer
+      options: [macOS (Apple silicon), macOS (Intel), Windows, Linux, Browser demo]
+    validations:
+      required: true
+  - type: textarea
+    id: more
+    attributes:
+      label: Anything else?
+      description: Screenshots help. Please leave out buyers’ and galleries’ personal details.

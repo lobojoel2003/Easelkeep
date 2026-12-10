@@ -1,0 +1,180 @@
+name: Release
+
+# Push a tag such as v1.2.0 (see CONTRIBUTING.md → Releasing). The workflow
+# checks that the tag matches every manifest and the changelog, builds the
+# desktop app for macOS (Apple silicon and Intel), Windows and Linux, uploads
+# the installers with SHA-256 checksums, and publishes the GitHub release.
+on:
+  push:
+    tags: ['v*.*.*']
+  workflow_dispatch:
+    inputs:
+      tag:
+        description: Existing tag to build, e.g. v1.0.0
+        required: true
+
+permissions:
+  contents: write
+
+concurrency:
+  group: release-${{ github.event.inputs.tag || github.ref_name }}
+  cancel-in-progress: false
+
+env:
+  TAG: ${{ github.event.inputs.tag || github.ref_name }}
+  EASELKEEP_BUILD_NUMBER: ${{ github.run_number }}
+  CARGO_TERM_COLOR: always
+
+jobs:
+  prepare:
+    name: Check version and draft the release
+    runs-on: ubuntu-latest
+    outputs:
+      release_id: ${{ steps.draft.outputs.result }}
+      version: ${{ steps.meta.outputs.version }}
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          ref: ${{ env.TAG }}
+      - uses: actions/setup-node@v5
+        with:
+          node-version: 22
+      - name: Tag, manifests and changelog agree
+        run: node scripts/version.mjs check "$TAG"
+      - id: meta
+        run: echo "version=${TAG#v}" >> "$GITHUB_OUTPUT"
+      - name: Release notes
+        run: |
+          {
+            node scripts/version.mjs notes "$TAG"
+            echo
+            echo "---"
+            echo
+            echo "### Download"
+            echo
+            echo "| System | File |"
+            echo "| --- | --- |"
+            echo "| macOS, Apple silicon (M1 and later) | \`Easelkeep_${TAG#v}_aarch64.dmg\` |"
+            echo "| macOS, Intel | \`Easelkeep_${TAG#v}_x64.dmg\` |"
+            echo "| Windows 10/11 | \`Easelkeep_${TAG#v}_x64-setup.exe\` (or the \`.msi\`) |"
+            echo "| Linux | \`.AppImage\`, \`.deb\` or \`.rpm\` |"
+            echo
+            echo "The builds are not code-signed yet. On macOS, right-click the app and choose **Open** the first time; on Windows choose **More info → Run anyway**. Verify downloads against \`SHA256SUMS.txt\`."
+            echo
+            echo "Build ${EASELKEEP_BUILD_NUMBER} · commit ${GITHUB_SHA::7}"
+          } > release-notes.md
+          cat release-notes.md
+      - name: Create or reuse the draft release
+        id: draft
+        uses: actions/github-script@v8
+        with:
+          script: |
+            const fs = require('fs');
+            const tag = process.env.TAG;
+            const body = fs.readFileSync('release-notes.md', 'utf8');
+            const name = `Easelkeep ${tag.replace(/^v/, '')}`;
+            const all = await github.paginate(github.rest.repos.listReleases, { owner: context.repo.owner, repo: context.repo.repo, per_page: 100 });
+            const existing = all.find((r) => r.tag_name === tag);
+            if (existing) {
+              await github.rest.repos.updateRelease({ owner: context.repo.owner, repo: context.repo.repo, release_id: existing.id, name, body });
+              return existing.id;
+            }
+            const { data } = await github.rest.repos.createRelease({
+              owner: context.repo.owner,
+              repo: context.repo.repo,
+              tag_name: tag,
+              name,
+              body,
+              draft: true,
+              prerelease: tag.includes('-'),
+            });
+            return data.id;
+
+  build:
+    name: Build · ${{ matrix.name }}
+    needs: prepare
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - name: macOS (Apple silicon)
+            os: macos-latest
+            target: aarch64-apple-darwin
+          - name: macOS (Intel)
+            os: macos-latest
+            target: x86_64-apple-darwin
+          - name: Linux
+            os: ubuntu-22.04
+            target: x86_64-unknown-linux-gnu
+          - name: Windows
+            os: windows-latest
+            target: x86_64-pc-windows-msvc
+    runs-on: ${{ matrix.os }}
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          ref: ${{ env.TAG }}
+      - name: Install system libraries
+        if: runner.os == 'Linux'
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y libwebkit2gtk-4.1-dev libayatana-appindicator3-dev librsvg2-dev libxdo-dev patchelf rpm
+      - uses: actions/setup-node@v5
+        with:
+          node-version: 22
+          cache: npm
+      - uses: dtolnay/rust-toolchain@stable
+        with:
+          targets: ${{ matrix.target }}
+      - uses: Swatinem/rust-cache@v2
+        with:
+          key: ${{ matrix.target }}
+      - run: npm ci
+      - name: Stamp the build number into the bundle
+        shell: bash
+        run: |
+          printf '{"bundle":{"macOS":{"bundleVersion":"%s"}}}\n' "$EASELKEEP_BUILD_NUMBER" > src-tauri/tauri.build.conf.json
+      - uses: tauri-apps/tauri-action@v0
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          EASELKEEP_COMMIT: ${{ github.sha }}
+        with:
+          releaseId: ${{ needs.prepare.outputs.release_id }}
+          args: --target ${{ matrix.target }} --config src-tauri/tauri.build.conf.json
+
+  publish:
+    name: Checksums and publish
+    needs: [prepare, build]
+    runs-on: ubuntu-latest
+    steps:
+      - name: Add SHA256SUMS.txt and publish the release
+        uses: actions/github-script@v8
+        env:
+          RELEASE_ID: ${{ needs.prepare.outputs.release_id }}
+        with:
+          script: |
+            const crypto = require('crypto');
+            const { owner, repo } = context.repo;
+            const release_id = Number(process.env.RELEASE_ID);
+            const assets = await github.paginate(github.rest.repos.listReleaseAssets, { owner, repo, release_id, per_page: 100 });
+            const lines = [];
+            for (const asset of assets.filter((a) => a.name !== 'SHA256SUMS.txt').sort((a, b) => a.name.localeCompare(b.name))) {
+              const { data } = await github.rest.repos.getReleaseAsset({
+                owner, repo, asset_id: asset.id, headers: { accept: 'application/octet-stream' },
+              });
+              const hash = crypto.createHash('sha256').update(Buffer.from(data)).digest('hex');
+              lines.push(`${hash}  ${asset.name}`);
+            }
+            const old = assets.find((a) => a.name === 'SHA256SUMS.txt');
+            if (old) await github.rest.repos.deleteReleaseAsset({ owner, repo, asset_id: old.id });
+            const sums = lines.join('\n') + '\n';
+            core.info(sums);
+            await github.rest.repos.uploadReleaseAsset({
+              owner, repo, release_id, name: 'SHA256SUMS.txt', data: sums,
+              headers: { 'content-type': 'text/plain', 'content-length': Buffer.byteLength(sums) },
+            });
+            await github.rest.repos.updateRelease({
+              owner, repo, release_id,
+              draft: false,
+              make_latest: process.env.TAG.includes('-') ? 'false' : 'true',
+            });
