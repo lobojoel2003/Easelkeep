@@ -1,0 +1,27 @@
+[package]
+name = "easelkeep"
+description = "Inventory, consignment and unpaid-sale tracking for artists"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+authors.workspace = true
+repository.workspace = true
+default-run = "easelkeep"
+publish = false
+
+[lib]
+name = "easelkeep_lib"
+crate-type = ["staticlib", "cdylib", "rlib"]
+
+[build-dependencies]
+tauri-build = { version = "2", features = [] }
+
+[dependencies]
+easelkeep-core = { path = "../crates/easelkeep-core" }
+tauri = { version = "2", features = ["protocol-asset"] }
+tauri-plugin-dialog = "2"
+tauri-plugin-opener = "2"
+serde.workspace = true
+serde_json.workspace = true
+chrono.workspace = true
