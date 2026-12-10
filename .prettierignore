@@ -1,0 +1,11 @@
+dist
+dist-demo
+target
+src-tauri/gen
+src-tauri/icons
+node_modules
+package-lock.json
+CHANGELOG.md
+coverage
+playwright-report
+test-results
