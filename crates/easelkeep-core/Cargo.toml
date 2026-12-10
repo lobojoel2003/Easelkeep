@@ -1,0 +1,23 @@
+[package]
+name = "easelkeep-core"
+description = "Storage, image import and folder sync for Easelkeep"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+authors.workspace = true
+repository.workspace = true
+publish = false
+
+[dependencies]
+serde.workspace = true
+serde_json.workspace = true
+thiserror.workspace = true
+chrono.workspace = true
+rusqlite = { version = "0.43", features = ["bundled", "serde_json"] }
+image = { version = "0.25", default-features = false, features = ["jpeg", "png", "webp", "tiff", "bmp", "gif"] }
+kamadak-exif = "0.6"
+sha2 = "0.10"
+
+[dev-dependencies]
+tempfile = "3"

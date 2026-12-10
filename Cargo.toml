@@ -1,0 +1,33 @@
+[workspace]
+resolver = "2"
+members = ["crates/easelkeep-core", "src-tauri"]
+
+[workspace.package]
+version = "1.0.0"
+edition = "2021"
+rust-version = "1.89"
+license = "GPL-3.0-or-later"
+authors = ["Joel Stain Lobo"]
+repository = "https://github.com/lobojoel2003/Easelkeep"
+homepage = "https://github.com/lobojoel2003/Easelkeep"
+
+[workspace.dependencies]
+serde = { version = "1", features = ["derive"] }
+serde_json = "1"
+thiserror = "2"
+chrono = { version = "0.4", default-features = false, features = ["clock", "std", "serde"] }
+
+[profile.release]
+codegen-units = 1
+lto = true
+opt-level = "s"
+panic = "abort"
+strip = true
+
+# Image decoding is painfully slow in debug builds; optimise it even in dev.
+[profile.dev.package.image]
+opt-level = 3
+[profile.dev.package.zune-jpeg]
+opt-level = 3
+[profile.dev.package.png]
+opt-level = 3
