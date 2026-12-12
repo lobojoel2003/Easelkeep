@@ -13,7 +13,7 @@ Everything stays on your computer as plain files.
 [![License: GPL v3](https://img.shields.io/badge/license-GPL--3.0--or--later-2f4a6d)](LICENSE)
 ![Platforms](https://img.shields.io/badge/macOS%20·%20Windows%20·%20Linux-desktop-3e7b53)
 
-[**Download**](https://github.com/lobojoel2003/Easelkeep/releases/latest) · [What it does](#what-it-does) · [Consignment law](#your-states-consignment-law) · [Your files](#your-files-stay-yours) · [Build from source](#build-from-source) · [Changelog](CHANGELOG.md)
+[**Download**](https://github.com/lobojoel2003/Easelkeep/releases/latest) · [**Try the demo**](https://lobojoel2003.github.io/Easelkeep/) · [What it does](#what-it-does) · [Consignment law](#your-states-consignment-law) · [Your files](#your-files-stay-yours) · [Build from source](#build-from-source) · [Changelog](CHANGELOG.md)
 
 <img src="docs/images/home.png" alt="Easelkeep's home screen: pieces out at each gallery with days out, amounts owed and overdue, and new records from photos" width="100%">
 
@@ -107,7 +107,7 @@ Get the installer for your computer from the [latest release](https://github.com
 
 The builds are not code-signed yet. On macOS, right-click Easelkeep and choose **Open** the first time; on Windows, choose **More info → Run anyway**. Each release lists SHA-256 checksums in `SHA256SUMS.txt`.
 
-**Try it without installing:** `npm run dev:demo` runs a browser demo with sample data (see below), which can also be published to GitHub Pages.
+**Try it without installing:** the [browser demo](https://lobojoel2003.github.io/Easelkeep/) runs the full app with a fictional studio’s sample data. Nothing is uploaded or saved: it lives in your browser tab and resets when you reload.
 
 ## Build from source
 
