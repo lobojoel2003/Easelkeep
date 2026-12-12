@@ -7,6 +7,11 @@ updates:
     groups:
       minor-and-patch:
         update-types: [minor, patch]
+    ignore:
+      # typescript-eslint only supports TypeScript < 6.1; a major TypeScript
+      # bump cannot resolve until it catches up.
+      - dependency-name: typescript
+        update-types: [version-update:semver-major]
   - package-ecosystem: cargo
     directory: /
     schedule:
@@ -18,3 +23,8 @@ updates:
     directory: /
     schedule:
       interval: monthly
+    # One pull request for all action updates, so CI (with its macOS job)
+    # runs once instead of once per action.
+    groups:
+      actions:
+        patterns: ['*']
