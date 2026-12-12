@@ -1,18 +1,20 @@
 /**
  * US state artist–dealer consignment statutes.
  *
- * Compiled in December 2026 from state legislature sites, Justia, FindLaw's
- * art-consignment overview and secondary summaries (see `source`). Easelkeep
- * only *cites* these laws in the agreements it prints; it does not interpret
- * them. Statutes change: every agreement carries a note asking the artist to
- * confirm the current text, and the README links to this file so anyone can
- * correct an entry.
+ * Easelkeep only *cites* these laws in the agreements it prints; it does not
+ * interpret them. Each entry records whether it was checked against the
+ * official statute text published by the state (`verified`, with the
+ * official page in `source`). Entries that could not be checked show a
+ * caution in the app and on the printed agreement. Statutes change: anyone
+ * can correct an entry through the "Consignment law correction" issue form.
  *
  * Hawaii and Louisiana appear on some published lists, but no artist
  * consignment statute could be confirmed for either (Hawaii's ch. 481F
  * covers the sale of prints; Louisiana's R.S. 51:2151 is a moral-rights
  * act). They are treated as states without a statute until confirmed.
  */
+
+import { fmtDate } from '../domain/format';
 
 export type Protection = 'trust' | 'bailment' | 'priority' | 'exempt';
 export type WrittenRule = 'required' | 'required_for_waiver' | 'not_required' | null;
@@ -30,7 +32,16 @@ export interface StateLaw {
   /** Days within which the statute expects the artist to be paid, if it says. */
   paymentDays: number | null;
   notes: string;
+  /** The page the entry was checked against (official where `verified`). */
   source: string;
+  /** Date (YYYY-MM-DD) the entry was checked against the official text, or null. */
+  verified: string | null;
+  /** A term the statute makes a condition of its protection, printed in the agreement. */
+  agreementTerm?: string;
+  /** False when the creditor protection covers the works but not the sale proceeds. */
+  proceedsCovered?: boolean;
+  /** A plain-language summary for the app, when the generic one would mislead. */
+  summary?: string;
 }
 
 export const STATE_NAMES: Record<string, string> = {
@@ -97,11 +108,12 @@ export const STATE_LAWS: readonly StateLaw[] = [
     protection: 'trust',
     trustProperty: true,
     trustProceeds: true,
-    written: null,
+    written: 'required_for_waiver',
     paymentDays: 30,
     notes:
       'The dealer is strictly liable for loss or damage and must remit proceeds within 30 days of receipt.',
-    source: 'https://law.justia.com/codes/alaska/title-45/chapter-65/article-2/section-45-65-200/',
+    source: 'https://www.akleg.gov/basis/statutes.asp#45.65.200',
+    verified: '2026-12-12',
   }),
   law({
     code: 'AZ',
@@ -113,8 +125,9 @@ export const STATE_LAWS: readonly StateLaw[] = [
     written: 'required',
     paymentDays: null,
     notes:
-      'A written contract made before or at acceptance must state the value, the time for payment and the minimum price. Crafts are covered.',
-    source: 'https://azleg.gov/ars/44/01772.htm',
+      'A written contract made before or at acceptance must state the value, the time for payment and the minimum price; money due must be paid monthly. Crafts are covered.',
+    source: 'https://www.azleg.gov/ars/44/01775.htm',
+    verified: '2026-12-12',
   }),
   law({
     code: 'AR',
@@ -128,6 +141,7 @@ export const STATE_LAWS: readonly StateLaw[] = [
     notes: 'Consigned works and proceeds are exempt from the dealer’s creditors.',
     source:
       'https://law.justia.com/codes/arkansas/2019/title-4/subtitle-6/chapter-73/subchapter-2/section-4-73-207/',
+    verified: null,
   }),
   law({
     code: 'CA',
@@ -142,6 +156,7 @@ export const STATE_LAWS: readonly StateLaw[] = [
       'Covers fine art consigned by the artist who made it; a contract term waiving these protections is void.',
     source:
       'https://law.justia.com/codes/california/code-civ/division-3/part-4/title-1/chapter-2/section-1738-6/',
+    verified: null,
   }),
   law({
     code: 'CO',
@@ -152,9 +167,10 @@ export const STATE_LAWS: readonly StateLaw[] = [
     trustProceeds: true,
     written: null,
     paymentDays: null,
-    notes: 'Any oral or written waiver of these protections is void.',
-    source:
-      'https://law.justia.com/codes/colorado/2016/title-6/consignments-of-art/article-15/section-6-15-102/',
+    notes:
+      'Any oral or written waiver is void; the dealer is strictly liable for loss or damage, and a violation costs $50 plus actual damages.',
+    source: 'https://content.leg.colorado.gov/sites/default/files/images/olls/crs2024-title-06.pdf',
+    verified: '2026-12-12',
   }),
   law({
     code: 'CT',
@@ -168,19 +184,21 @@ export const STATE_LAWS: readonly StateLaw[] = [
     notes:
       'The contract must cover the payment schedule, liability for loss, a written minimum price and consent to display; the consignment must be publicly noted.',
     source: 'https://www.cga.ct.gov/current/pub/chap_737a.htm',
+    verified: null,
   }),
   law({
     code: 'FL',
     name: 'Florida',
-    citation: 'Fla. Stat. §§ 686.501–686.503',
-    protection: 'trust',
-    trustProperty: null,
+    citation: 'Fla. Stat. §§ 686.501–686.506',
+    protection: 'priority',
+    trustProperty: false,
     trustProceeds: true,
     written: 'required',
     paymentDays: null,
     notes:
-      'The artist’s work and share of proceeds have priority over the dealer’s creditors; waivers are void.',
-    source: 'https://flsenate.gov/Laws/Statutes/2023/0686.503',
+      'Sale proceeds are held in trust, and the artist’s work and share of proceeds have priority over the dealer’s creditors; works priced at $100 or less are excluded.',
+    source: 'https://www.flsenate.gov/Laws/Statutes/2026/686.503',
+    verified: '2026-12-12',
   }),
   law({
     code: 'GA',
@@ -193,6 +211,7 @@ export const STATE_LAWS: readonly StateLaw[] = [
     paymentDays: null,
     notes: 'The contract must state the value, the time for payment and the minimum price.',
     source: 'https://law.justia.com/codes/georgia/title-10/chapter-1/article-17a/section-10-1-524/',
+    verified: null,
   }),
   law({
     code: 'ID',
@@ -206,6 +225,9 @@ export const STATE_LAWS: readonly StateLaw[] = [
     notes:
       'The relationship must be defined in writing and renewed at least every three years; waivers are void.',
     source: 'https://legislature.idaho.gov/statutesrules/idstat/Title28/T28CH11/SECT28-11-103/',
+    verified: '2026-12-12',
+    agreementTerm:
+      'The parties shall renew this agreement in writing at least every three years, as Idaho Code § 28-11-103(1) requires.',
   }),
   law({
     code: 'IL',
@@ -219,6 +241,7 @@ export const STATE_LAWS: readonly StateLaw[] = [
     notes:
       'A written contract stating the value, payment time and commission must be signed before or within 7 days of acceptance.',
     source: 'https://www.ilga.gov/legislation/ilcs/ilcs3.asp?ActID=2329&ChapterID=67',
+    verified: null,
   }),
   law({
     code: 'IA',
@@ -227,11 +250,12 @@ export const STATE_LAWS: readonly StateLaw[] = [
     protection: 'trust',
     trustProperty: true,
     trustProceeds: true,
-    written: 'required',
+    written: 'required_for_waiver',
     paymentDays: null,
     notes:
-      'The contract must cover payment timing, the price, the commission and consent to display; waivers are void.',
-    source: 'https://www.legis.iowa.gov/docs/code/556D.html',
+      'A contract (not expressly a written one) must cover payment timing, the price and commission and consent to display; dealer waivers are void, but the artist may waive loss liability in writing.',
+    source: 'https://www.legis.iowa.gov/docs/code/556D.pdf',
+    verified: '2026-12-12',
   }),
   law({
     code: 'KY',
@@ -244,6 +268,7 @@ export const STATE_LAWS: readonly StateLaw[] = [
     paymentDays: null,
     notes: 'Waiver is prohibited; the consignee is responsible for loss or damage.',
     source: 'https://apps.legislature.ky.gov/law/statutes/statute.aspx?id=34864',
+    verified: '2026-12-12',
   }),
   law({
     code: 'MD',
@@ -256,8 +281,8 @@ export const STATE_LAWS: readonly StateLaw[] = [
     paymentDays: null,
     notes:
       'Works and proceeds are bailment property in which the dealer has no interest, exempt from the dealer’s creditors.',
-    source:
-      'https://law.justia.com/codes/maryland/2019/commercial-law/title-11/subtitle-8a/sect-11-8a-02/',
+    source: 'https://mgaleg.maryland.gov/mgawebsite/Laws/StatuteText?article=gcl&section=11-8A-02',
+    verified: '2026-12-12',
   }),
   law({
     code: 'MA',
@@ -268,8 +293,10 @@ export const STATE_LAWS: readonly StateLaw[] = [
     trustProceeds: true,
     written: null,
     paymentDays: 90,
-    notes: 'Payment is due within 90 days of receipt, with interest and fees if late.',
+    notes:
+      'Payment is due within 90 days, with interest, costs and attorney’s fees if late and treble damages after 180 days; waivers are void.',
     source: 'https://malegislature.gov/Laws/GeneralLaws/PartI/TitleXV/Chapter104A',
+    verified: '2026-12-12',
   }),
   law({
     code: 'MI',
@@ -282,8 +309,8 @@ export const STATE_LAWS: readonly StateLaw[] = [
     paymentDays: null,
     notes:
       'The dealer must give a written receipt describing the works and the consignment at acceptance.',
-    source:
-      'https://law.justia.com/codes/michigan/chapter-442/statute-act-90-of-1970/section-442-312a/',
+    source: 'https://www.legislature.mi.gov/Laws/MCL?objectName=mcl-Act-90-of-1970',
+    verified: '2026-12-12',
   }),
   law({
     code: 'MN',
@@ -292,11 +319,12 @@ export const STATE_LAWS: readonly StateLaw[] = [
     protection: 'trust',
     trustProperty: true,
     trustProceeds: true,
-    written: null,
+    written: 'required_for_waiver',
     paymentDays: null,
     notes:
       'Proceeds go first to the artist’s balance unless the artist agrees otherwise in writing.',
     source: 'https://www.revisor.mn.gov/statutes/cite/324/full',
+    verified: '2026-12-12',
   }),
   law({
     code: 'MO',
@@ -305,11 +333,12 @@ export const STATE_LAWS: readonly StateLaw[] = [
     protection: 'trust',
     trustProperty: true,
     trustProceeds: true,
-    written: 'required_for_waiver',
+    written: 'required',
     paymentDays: null,
     notes:
-      'The proceeds trust may be waived only in a clear, conspicuous writing signed by the artist.',
-    source: 'https://revisor.mo.gov/main/OneSection.aspx?section=407.907',
+      'A written contract must cover the payment schedule, liability for loss, a written minimum price and consent to display; the proceeds trust may be waived only in a clear, conspicuous writing signed by the artist.',
+    source: 'https://revisor.mo.gov/main/OneSection.aspx?section=407.902',
+    verified: '2026-12-12',
   }),
   law({
     code: 'MT',
@@ -317,13 +346,15 @@ export const STATE_LAWS: readonly StateLaw[] = [
     citation: 'Mont. Code Ann. §§ 22-2-501 to 22-2-505',
     protection: 'trust',
     trustProperty: true,
-    trustProceeds: null,
-    written: null,
+    trustProceeds: true,
+    written: 'required',
     paymentDays: null,
     notes:
-      'Waivers are void and consigned works are exempt from the Uniform Commercial Code’s creditor rules.',
-    source:
-      'https://mca.legmt.gov/bills/mca/title_0220/chapter_0020/part_0050/section_0040/0220-0020-0050-0040.html',
+      'The relationship must be defined in writing and renewed at least every 3 years; waivers are void, and the law is exempt from Montana’s Uniform Commercial Code.',
+    source: 'https://mca.legmt.gov/bills/mca/title_0220/chapter_0020/part_0050/sections_index.html',
+    verified: '2026-12-12',
+    agreementTerm:
+      'The parties shall renew this agreement in writing at least every three years, as Mont. Code Ann. § 22-2-503(1) requires.',
   }),
   law({
     code: 'NH',
@@ -337,19 +368,27 @@ export const STATE_LAWS: readonly StateLaw[] = [
     notes:
       'The contract must state the value, payment time, minimum price, fee and removal date; waivers are void.',
     source: 'https://law.justia.com/codes/new-hampshire/title-xxxi/chapter-352/section-352-7/',
+    verified: null,
   }),
   law({
     code: 'NJ',
     name: 'New Jersey',
     citation: 'N.J. Stat. Ann. §§ 12A:2-329 to 12A:2-336',
-    protection: 'trust',
-    trustProperty: null,
+    protection: 'exempt',
+    trustProperty: false,
     trustProceeds: null,
     written: 'required_for_waiver',
     paymentDays: null,
     notes:
-      'The dealer must give a written receipt setting out the terms before acceptance; works are shielded from the dealer’s creditors. Crafts are covered.',
-    source: 'https://law.onecle.com/new-jersey/title-12a/12a-2-334.html',
+      'The dealer must give a written receipt setting out the terms before acceptance. The work escapes the dealer’s creditors only if marked as consigned, if creditors know the dealer sells others’ work, or after a UCC filing. Crafts are covered.',
+    source:
+      'https://lis.njleg.state.nj.us/nxt/gateway.dll/statutes/1/8260/8330?f=templates$fn=document-frameset.htm$3.0',
+    verified: '2026-12-12',
+    agreementTerm:
+      'To keep this protection, the Consignee shall place a sign on each Work stating that it is on consignment, one of the conditions set by N.J. Stat. Ann. § 12A:2-332(1).',
+    proceedsCovered: false,
+    summary:
+      'Consigned art is out of reach of the gallery’s creditors if it is marked as on consignment, the creditors know the gallery sells others’ work, or you make a UCC filing.',
   }),
   law({
     code: 'NM',
@@ -363,11 +402,12 @@ export const STATE_LAWS: readonly StateLaw[] = [
     notes:
       'Gives the artist priority over the dealer’s creditors for the work and the artist’s share of proceeds.',
     source: 'https://law.justia.com/codes/new-mexico/chapter-56/article-11/',
+    verified: null,
   }),
   law({
     code: 'NY',
     name: 'New York',
-    citation: 'N.Y. Arts & Cult. Aff. Law §§ 12.01–12.03',
+    citation: 'N.Y. Arts & Cult. Aff. Law § 12.01',
     protection: 'trust',
     trustProperty: true,
     trustProceeds: true,
@@ -376,6 +416,7 @@ export const STATE_LAWS: readonly StateLaw[] = [
     notes:
       'Only the trust-funds clause can be waived, in a signed writing, and never for the first $2,500 of proceeds in any 12 months.',
     source: 'https://www.nysenate.gov/legislation/laws/ACA/12.01',
+    verified: '2026-12-12',
   }),
   law({
     code: 'NC',
@@ -387,7 +428,8 @@ export const STATE_LAWS: readonly StateLaw[] = [
     written: null,
     paymentDays: null,
     notes: 'Works and proceeds are bailment property, exempt from the dealer’s creditors.',
-    source: 'https://law.justia.com/codes/north-carolina/chapter-25c/article-1/section-25c-2/',
+    source: 'https://www.ncleg.gov/EnactedLegislation/Statutes/HTML/ByChapter/Chapter_25C.html',
+    verified: '2026-12-12',
   }),
   law({
     code: 'OH',
@@ -398,9 +440,9 @@ export const STATE_LAWS: readonly StateLaw[] = [
     trustProceeds: true,
     written: 'required',
     paymentDays: null,
-    notes:
-      'The written contract must state when proceeds will be paid. Crafts are covered. (Formerly §§ 1339.71–1339.78.)',
+    notes: 'The written contract must state when proceeds will be paid. Crafts are covered.',
     source: 'https://codes.ohio.gov/ohio-revised-code/section-5815.42',
+    verified: '2026-12-12',
   }),
   law({
     code: 'OR',
@@ -414,6 +456,7 @@ export const STATE_LAWS: readonly StateLaw[] = [
     notes:
       'Proceeds are due within 30 days of receipt unless the artist agrees otherwise in writing; waivers are void.',
     source: 'https://www.oregonlegislature.gov/bills_laws/ors/ors359.html',
+    verified: '2026-12-12',
   }),
   law({
     code: 'PA',
@@ -427,6 +470,7 @@ export const STATE_LAWS: readonly StateLaw[] = [
     notes:
       'The dealer must give a written receipt describing the work and terms before acceptance. Crafts are covered.',
     source: 'https://www.legis.state.pa.us/WU01/LI/LI/US/PDF/1986/0/0162..PDF',
+    verified: null,
   }),
   law({
     code: 'RI',
@@ -440,6 +484,7 @@ export const STATE_LAWS: readonly StateLaw[] = [
     notes:
       'Only the trust-funds clause may be waived, in a signed writing, and never for the first $2,500 of proceeds in any 12 months.',
     source: 'https://webserver.rilegislature.gov/Statutes/TITLE5/5-62/5-62-7.htm',
+    verified: '2026-12-12',
   }),
   law({
     code: 'TN',
@@ -453,6 +498,7 @@ export const STATE_LAWS: readonly StateLaw[] = [
     notes: 'Waivers are void, except that a cooperative may waive liability for loss or damage.',
     source:
       'https://abcnashville.org/so-youre-thinking-of-entering-into-a-contract-with-a-gallery/',
+    verified: null,
   }),
   law({
     code: 'TX',
@@ -463,8 +509,10 @@ export const STATE_LAWS: readonly StateLaw[] = [
     trustProceeds: false,
     written: null,
     paymentDays: null,
-    notes: 'The work and sale proceeds are exempt from the dealer’s creditors. Crafts are covered.',
-    source: 'https://law.justia.com/codes/texas/2005/oc/013.00.002101.00.html',
+    notes:
+      'A work delivered for exhibition or sale and its sale proceeds are exempt from the dealer’s creditors. Pottery, weaving and quilts count as art, and sound recordings are covered too.',
+    source: 'https://tcss.legis.texas.gov/resources/OC/htm/OC.2101.htm',
+    verified: '2026-12-12',
   }),
   law({
     code: 'WA',
@@ -478,6 +526,7 @@ export const STATE_LAWS: readonly StateLaw[] = [
     notes:
       'Trust funds are due within 30 days of receipt unless the parties agree otherwise in writing; waivers are void.',
     source: 'https://app.leg.wa.gov/rcw/default.aspx?cite=18.110&full=true',
+    verified: '2026-12-12',
   }),
   law({
     code: 'WI',
@@ -491,6 +540,7 @@ export const STATE_LAWS: readonly StateLaw[] = [
     notes:
       'The contract must state the value, payment time and minimum price; display needs the artist’s written consent; waivers are void.',
     source: 'https://docs.legis.wisconsin.gov/statutes/statutes/129',
+    verified: null,
   }),
 ];
 
@@ -506,6 +556,7 @@ export function stateName(code: string | null | undefined): string {
 
 /** One plain sentence describing what the law does, for the UI. */
 export function lawSummary(law: StateLaw): string {
+  if (law.summary) return law.summary;
   switch (law.protection) {
     case 'trust':
       return law.trustProceeds
@@ -514,7 +565,9 @@ export function lawSummary(law: StateLaw): string {
     case 'bailment':
       return 'Consigned art and its proceeds stay your property, held in bailment and out of reach of the gallery’s creditors.';
     case 'priority':
-      return 'You come ahead of the gallery’s creditors for your work and your share of any sale.';
+      return law.trustProceeds
+        ? 'You come ahead of the gallery’s creditors for your work, and the money from its sale is held in trust for you.'
+        : 'You come ahead of the gallery’s creditors for your work and your share of any sale.';
     case 'exempt':
       return 'Consigned art and its proceeds are exempt from the gallery’s creditors.';
   }
@@ -526,6 +579,8 @@ export function lawSummaryFormal(law: StateLaw): string {
     .replace('held in trust for you', 'held in trust for the artist')
     .replace('stay your property', 'stay the artist’s property')
     .replace('You come ahead of', 'The artist comes ahead of')
+    .replace('for your work, and', 'for the work, and')
+    .replace('or you make', 'or the artist makes')
     .replace('your work and your share', 'the work and the artist’s share');
 }
 
@@ -541,19 +596,52 @@ export function protectionClause(code: string | null | undefined, stateLabel?: s
       `No artist-consignment statute was found for ${where}; the Artist may wish to file a UCC-1 financing statement to give public notice of the consignment.`
     );
   }
-  const works =
-    l.protection === 'bailment'
-      ? 'the Works and the proceeds of their sale are bailment property in which the Consignee has no ownership interest'
-      : l.trustProperty
+  const cite = `Under ${l.citation}`;
+  let core: string;
+  switch (l.protection) {
+    case 'bailment':
+      core =
+        `${cite}, the Consignee holds the Works as bailee of the Artist: the Works and the proceeds of their sale are bailment property ` +
+        `in which the Consignee has no legal or equitable interest, and they are not subject to the claims, liens or security interests of the Consignee's creditors.`;
+      break;
+    case 'priority':
+      core =
+        `${cite}, the Works and the Artist's share of the proceeds have priority over the claims, liens and security interests of the Consignee's creditors` +
+        (l.trustProceeds
+          ? `, and the proceeds of any sale are held in trust for the Artist until the Artist’s share is paid in full.`
+          : '.');
+      break;
+    case 'exempt':
+      core =
+        l.proceedsCovered === false
+          ? `${cite}, the Works are not subject to the claims, liens or security interests of the Consignee's creditors.`
+          : `${cite}, the Works and the Artist's share of the proceeds are not subject to the claims, liens or security interests of the Consignee's creditors.`;
+      break;
+    case 'trust': {
+      const works = l.trustProperty
         ? 'the Works are trust property held by the Consignee for the benefit of the Artist'
         : 'the Works remain the property of the Artist until sold and paid for in full';
-  const proceeds =
-    l.protection !== 'bailment' && l.trustProceeds
-      ? ', and the proceeds of any sale are trust funds held for the Artist until the Artist’s share is paid in full'
-      : '';
-  return (
-    `Under ${l.citation}, ${works}${proceeds}. ` +
-    `Neither the Works nor the Artist's share of the proceeds are subject to the claims, liens or security interests of the Consignee's creditors. ` +
-    `Nothing in this agreement waives any protection that law gives the Artist.`
-  );
+      const proceeds = l.trustProceeds
+        ? ', and the proceeds of any sale are trust funds held for the Artist until the Artist’s share is paid in full'
+        : '';
+      core =
+        `${cite}, ${works}${proceeds}. ` +
+        `Neither the Works nor the Artist's share of the proceeds are subject to the claims, liens or security interests of the Consignee's creditors.`;
+      break;
+    }
+  }
+  return [
+    core,
+    l.agreementTerm,
+    'Nothing in this agreement waives any protection that law gives the Artist.',
+  ]
+    .filter(Boolean)
+    .join(' ');
+}
+
+/** Whether the entry was checked against the official text, in words. */
+export function verificationNote(law: StateLaw): string {
+  return law.verified
+    ? `Checked against the official ${law.name} statute text on ${fmtDate(law.verified, true)}.`
+    : `Easelkeep could not check this entry against the official ${law.name} statute text; confirm the citation before relying on it.`;
 }

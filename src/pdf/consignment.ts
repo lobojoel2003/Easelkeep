@@ -3,7 +3,13 @@ import { dimensions, editionLabel, fmtDate, money, percent } from '../domain/for
 import { placeAddress } from '../domain/places';
 import type { Settings } from '../domain/settings';
 import { round2 } from '../domain/util';
-import { lawFor, lawSummaryFormal, protectionClause, stateName } from '../law/states';
+import {
+  lawFor,
+  lawSummaryFormal,
+  protectionClause,
+  stateName,
+  verificationNote,
+} from '../law/states';
 import { ACCENT, INK, LINE, MUTED, WASH, Writer } from './writer';
 
 export type ImageLoader = (relativePath: string) => Promise<Uint8Array | null>;
@@ -155,7 +161,7 @@ export async function buildAgreement(c: ConsignmentView, s: Settings): Promise<U
 
   // A note on the law, for both parties.
   const note = law
-    ? `In ${law.name}, ${lawSummaryFormal(law).replace(/^./, (c) => c.toLowerCase())} ${law.notes} See ${law.citation}.`
+    ? `In ${law.name}, ${lawSummaryFormal(law).replace(/^./, (c) => c.toLowerCase())} ${law.notes} See ${law.citation}. ${verificationNote(law)}`
     : `No artist-consignment statute was found for ${state}. The ownership clause above still records that this is a true consignment; consider filing a UCC-1 financing statement for valuable consignments.`;
   const noteH = w.measure(note, { size: 9, width: w.width - 28, lineHeight: 12.5 }) + 34;
   w.ensure(noteH + 10);

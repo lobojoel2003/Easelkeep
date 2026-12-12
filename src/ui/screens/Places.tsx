@@ -13,7 +13,7 @@ import { listSales, owed } from '../../domain/sales';
 import { LOCATION_KINDS } from '../../domain/types';
 import { daysBetween, plural } from '../../domain/util';
 import { listWorks } from '../../domain/works';
-import { lawFor, lawSummary, stateName } from '../../law/states';
+import { lawFor, lawSummary, stateName, verificationNote } from '../../law/states';
 import { useApp, useLive } from '../context';
 import { href, navigate } from '../router';
 import { Empty, PageHead, StatusPill } from '../components/ui';
@@ -311,6 +311,12 @@ export function PlaceDetail({ id }: { id: string }) {
                   <>
                     <b>{law.name} law.</b> {lawSummary(law)} {law.notes}{' '}
                     <span className="muted">({law.citation})</span>
+                    <span
+                      className="muted"
+                      style={{ display: 'block', marginTop: 4, fontSize: 12 }}
+                    >
+                      {verificationNote(law)}
+                    </span>
                   </>
                 ) : (
                   <>

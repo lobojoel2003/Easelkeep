@@ -6,7 +6,7 @@ import { money } from '../../domain/format';
 import { isVenue, listLocations, saveLocation } from '../../domain/places';
 import { getWorkSummary } from '../../domain/works';
 import { plural, today } from '../../domain/util';
-import { lawFor, lawSummary, STATE_NAMES, stateName } from '../../law/states';
+import { lawFor, lawSummary, STATE_NAMES, stateName, verificationNote } from '../../law/states';
 import { useApp, useLive } from '../context';
 import { navigate } from '../router';
 import { Field, Modal, NumberInput, Thumb } from '../components/ui';
@@ -340,7 +340,9 @@ export function ConsignDialog({ workIds, close }: { workIds: string[]; close: ()
               <div>
                 {law ? (
                   <>
-                    <b>{law.name}:</b> {lawSummary(law)} The agreement cites <b>{law.citation}</b>.
+                    <b>{law.name}:</b> {lawSummary(law)} The agreement cites <b>{law.citation}</b>.{' '}
+                    {!law.verified && <b>{verificationNote(law)}</b>}
+                    {law.agreementTerm && ` The agreement also says: “${law.agreementTerm}”`}
                     {law.written === 'required' &&
                       ' This state expects a written agreement, so be sure both of you sign it.'}
                     {law.paymentDays && paymentDays && paymentDays > law.paymentDays
