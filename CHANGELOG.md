@@ -6,6 +6,24 @@ Each release on GitHub also carries a build number (the CI run that produced it)
 
 ## [Unreleased]
 
+## [1.0.1] - 2026-12-12
+
+Consignment-law accuracy. 21 of the 31 state entries were checked against the official statute text published by each state, and the agreement now describes each state's protection precisely.
+
+### Fixed
+- **New York:** the citation is § 12.01 alone; § 12.03 concerns seizure at exhibitions, not consignment.
+- **Florida:** the work is protected by a priority over the gallery's creditors, not as trust property; only the sale proceeds are held in trust. The act runs to § 686.506 and excludes works priced at $100 or less.
+- **New Jersey:** the act has no trust language. It protects the work itself (not the proceeds) from the gallery's creditors only if the work is marked as consigned, the creditors know the gallery sells others' work, or a UCC filing is made. Agreements for New Jersey galleries now require a consignment sign on each work.
+- **Montana:** sale proceeds are held in trust, and the written agreement must be renewed at least every three years. The agreement now says so.
+- **Idaho:** the three-year written renewal the statute requires is now a term of the agreement.
+- **Alaska, Iowa and Minnesota:** a writing is needed to waive protections rather than for the agreement itself. **Missouri:** a written contract is required.
+- **Arizona:** the gallery must pay the artist monthly. **Massachusetts:** late payment adds interest, costs and fees, and treble damages after 180 days.
+- **Texas, Colorado and Ohio:** clarified notes (Texas also covers pottery, weaving, quilts and sound recordings; Colorado makes the gallery strictly liable for loss).
+
+### Added
+- Every state entry records whether and when it was checked against official text, and links to that page.
+- For the ten states that could not be checked (Arkansas, California, Connecticut, Georgia, Illinois, New Hampshire, New Mexico, Pennsylvania, Tennessee, Wisconsin), the consign dialog, the place page and the printed agreement show a caution to confirm the citation.
+
 ## [1.0.0] - 2026-12-10
 
 The first release.
@@ -34,5 +52,6 @@ The first release.
 - Light and dark appearance.
 - A browser demo with sample data.
 
-[Unreleased]: https://github.com/lobojoel2003/Easelkeep/compare/v1.0.0...HEAD
+[Unreleased]: https://github.com/lobojoel2003/Easelkeep/compare/v1.0.1...HEAD
+[1.0.1]: https://github.com/lobojoel2003/Easelkeep/compare/v1.0.0...v1.0.1
 [1.0.0]: https://github.com/lobojoel2003/Easelkeep/releases/tag/v1.0.0

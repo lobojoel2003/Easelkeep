@@ -832,7 +832,7 @@ checksum = "d0881ea181b1df73ff77ffaaf9c7544ecc11e82fba9b5f27b262a3c73a332555"
 
 [[package]]
 name = "easelkeep"
-version = "1.0.0"
+version = "1.0.1"
 dependencies = [
  "chrono",
  "easelkeep-core",
@@ -846,7 +846,7 @@ dependencies = [
 
 [[package]]
 name = "easelkeep-core"
-version = "1.0.0"
+version = "1.0.1"
 dependencies = [
  "chrono",
  "image",

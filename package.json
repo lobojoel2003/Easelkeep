@@ -1,7 +1,7 @@
 {
   "name": "easelkeep",
   "private": true,
-  "version": "1.0.0",
+  "version": "1.0.1",
   "description": "Inventory, consignment and unpaid-sale tracking for artists. Local-first desktop app.",
   "license": "GPL-3.0-or-later",
   "author": "Joel Stain Lobo",
