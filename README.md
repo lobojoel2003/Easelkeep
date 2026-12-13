@@ -76,6 +76,8 @@ Easelkeep includes a table of [31 state artist-consignment statutes](src/law/sta
 
 **21 of the 31 entries were checked against the official statute text** published by the state on December 12, 2026: Alaska, Arizona, Colorado, Florida, Idaho, Iowa, Kentucky, Maryland, Massachusetts, Michigan, Minnesota, Missouri, Montana, New Jersey, New York, North Carolina, Ohio, Oregon, Rhode Island, Texas and Washington. The other ten (Arkansas, California, Connecticut, Georgia, Illinois, New Hampshire, New Mexico, Pennsylvania, Tennessee and Wisconsin) publish their codes only through LexisNexis or on sites that refused automated access, so Easelkeep shows a caution for them in the app and on the printed agreement until someone confirms them.
 
+<img src="docs/images/place.png" alt="A gallery's page in Easelkeep: works there now, contact details, and Washington's consignment law with the date it was checked against the official statute text" width="100%">
+
 > **Not legal advice.** Easelkeep cites statutes; it does not interpret them, and laws change. Confirm the current text, or ask a lawyer — many states have Volunteer Lawyers for the Arts. Found an error? [Open a law correction](https://github.com/lobojoel2003/Easelkeep/issues/new?template=law_correction.yml).
 
 ## Your files stay yours

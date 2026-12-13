@@ -69,6 +69,13 @@ const shot = (page, name) => page.screenshot({ path: `${OUT}/${name}.png` });
   await page.waitForTimeout(500);
   await shot(page, 'work');
 
+  // A gallery's page, with its state's law and when it was checked.
+  await go(page, '/places');
+  await page.locator('.place-card', { hasText: 'Harbor Light Gallery' }).click();
+  await page.waitForSelector('.callout.law');
+  await page.waitForTimeout(400);
+  await shot(page, 'place');
+
   await go(page, '/inventory?filter=available');
   for (const t of ['Quiet Harbor', 'Cedar Shadows', 'Tidepool Studies']) {
     const card = page.locator('.art-card', { hasText: t });
